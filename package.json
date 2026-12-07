@@ -16,7 +16,7 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.26.0",
   "main": "lib/index.js",
   "author": "Losant <hello@losant.com>",
   "license": "MIT",
@@ -51,13 +51,13 @@
     "@losant/eslint-config-losant": "^3.0.0",
     "bravado-client-generator": "github:Losant/bravado-client-generator#master",
     "es6-promise": "^4.2.8",
-    "eslint": "^10.14.0",
-    "eventsource": "^5.1.5",
+    "eslint": "^10.16.0",
+    "eventsource": "^5.1.7",
     "fs-extra": "^11.4.1",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.3",
     "mocha": "^12.0.3",
-    "nock": "^15.0.6",
+    "nock": "^15.0.7",
     "should": "^13.2.3"
   },
   "eslintConfig": {
