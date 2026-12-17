@@ -73,6 +73,9 @@ describe('Index', async () => {
     });
     httpClient2.end();
     const resHeaders2 = { ...(await waitToClose2.promise) };
+    // The default keep-alive timeout differs between Node versions (5s vs 65s).
+    resHeaders['keep-alive'].should.match(/^timeout=\d+$/);
+    resHeaders2['keep-alive'].should.match(/^timeout=\d+$/);
     resHeaders.should.deepEqual({
       'server': 'Test API',
       'access-control-allow-headers': 'Accept,Content-Type,X-Amz-Date,Authorization,Accept-Version,guess,what,howdy,I,have,headers',
@@ -80,7 +83,7 @@ describe('Index', async () => {
       'access-control-allow-origin': 'foo.com',
       'date': resHeaders.date,
       'connection': 'keep-alive',
-      'keep-alive': 'timeout=5',
+      'keep-alive': resHeaders['keep-alive'],
       'vary': 'origin',
       'access-control-max-age': '86400'
     });
@@ -89,7 +92,7 @@ describe('Index', async () => {
       'access-control-allow-origin': '*',
       'date': resHeaders2.date,
       'connection': 'keep-alive',
-      'keep-alive': 'timeout=5',
+      'keep-alive': resHeaders2['keep-alive'],
       'vary': 'origin'
     });
   });
