@@ -65,13 +65,14 @@ describe('Index', async () => {
       waitToClose.resolve(res.headers);
     });
     httpClient.end();
-    const resHeaders = await waitToClose.promise;
+    // Newer Node versions return headers as a null-prototype object, which has no `.should`.
+    const resHeaders = { ...(await waitToClose.promise) };
     const waitToClose2 = defer();
     const httpClient2 = http.request(`${apiUrl}/anotherApi`, { method: 'OPTIONS' }, (res) => {
       waitToClose2.resolve(res.headers);
     });
     httpClient2.end();
-    const resHeaders2 = await waitToClose2.promise;
+    const resHeaders2 = { ...(await waitToClose2.promise) };
     resHeaders.should.deepEqual({
       'server': 'Test API',
       'access-control-allow-headers': 'Accept,Content-Type,X-Amz-Date,Authorization,Accept-Version,guess,what,howdy,I,have,headers',
