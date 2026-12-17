@@ -4,7 +4,6 @@ import { EventEmitter } from 'events';
 import http from 'http';
 import path from 'path';
 import fs from 'fs-extra';
-import nock from 'nock';
 import * as url from 'url';
 import clientGenerator from 'bravado-client-generator';
 import { defer } from 'omnibelt';
@@ -28,7 +27,6 @@ describe('Index', async () => {
   let server;
 
   before(async () => {
-    nock.enableNetConnect(`${process.env.HOST}:${process.env.PORT}`);
     server = await start([{
       root: path.join(__dirname, 'testApi')
     }], {
@@ -60,7 +58,6 @@ describe('Index', async () => {
 
   after(() => {
     stop();
-    nock.disableNetConnect();
   });
 
   it('Correctly set cors', async () => {
