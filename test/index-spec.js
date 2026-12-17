@@ -12,7 +12,6 @@ import { exec } from 'node:child_process';
 const execP = promisify(exec);
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 const testClientPath  = path.join(__dirname, 'testClient');
-import 'should';
 
 process.env.PORT = process.env.PORT || '56473';
 process.env.HOST = process.env.HOST || '127.0.0.1';
