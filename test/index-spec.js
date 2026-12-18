@@ -319,6 +319,49 @@ describe('Index', async () => {
       res.caughtError.should.equal(testError);
     });
 
+    it('responds with an error instead of throwing when the body is too deeply nested to clone', async () => {
+      const api = server.bravadoApiDefinition[0];
+      let jsonArgs = null;
+      let nextCalls = 0;
+      let controllerCalls = 0;
+
+      const handler = routeHandler(api, 'testApi', 'getTest', {
+        getTest: (params, context) => {
+          controllerCalls++;
+          context.succeed({});
+        }
+      }, {}, errorTransform);
+
+      let body = [];
+      for (let i = 0; i < 20000; i++) { body = [body]; }
+
+      const req = {
+        method: 'POST',
+        connection: { remoteAddress: '127.0.0.1' },
+        id: () => 'test-id',
+        params: {},
+        query: {},
+        headers: {},
+        body
+      };
+      const res = {
+        headersSent: false,
+        json: (code, json) => { jsonArgs = { code, body: json }; }
+      };
+      const next = () => { nextCalls++; };
+
+      await new Promise((resolve) => {
+        handler(req, res, next);
+        setImmediate(resolve);
+      });
+
+      controllerCalls.should.equal(0);
+      jsonArgs.code.should.equal(500);
+      jsonArgs.body.type.should.equal('RangeError');
+      nextCalls.should.equal(1);
+      res.caughtError.should.be.instanceOf(RangeError);
+    });
+
     it('does not double-respond or call next twice if context.fail is called again after headers are sent', async () => {
       const api = server.bravadoApiDefinition[0];
       let jsonCalls = 0;
