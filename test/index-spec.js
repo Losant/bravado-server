@@ -4,7 +4,6 @@ import { EventEmitter } from 'events';
 import http from 'http';
 import path from 'path';
 import fs from 'fs-extra';
-import nock from 'nock';
 import * as url from 'url';
 import clientGenerator from 'bravado-client-generator';
 import { defer } from 'omnibelt';
@@ -13,7 +12,6 @@ import { exec } from 'node:child_process';
 const execP = promisify(exec);
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 const testClientPath  = path.join(__dirname, 'testClient');
-import 'should';
 
 process.env.PORT = process.env.PORT || '56473';
 process.env.HOST = process.env.HOST || '127.0.0.1';
@@ -28,7 +26,6 @@ describe('Index', async () => {
   let server;
 
   before(async () => {
-    nock.enableNetConnect(`${process.env.HOST}:${process.env.PORT}`);
     server = await start([{
       root: path.join(__dirname, 'testApi')
     }], {
@@ -60,7 +57,6 @@ describe('Index', async () => {
 
   after(() => {
     stop();
-    nock.disableNetConnect();
   });
 
   it('Correctly set cors', async () => {
@@ -69,13 +65,17 @@ describe('Index', async () => {
       waitToClose.resolve(res.headers);
     });
     httpClient.end();
-    const resHeaders = await waitToClose.promise;
+    // Newer Node versions return headers as a null-prototype object, which has no `.should`.
+    const resHeaders = { ...(await waitToClose.promise) };
     const waitToClose2 = defer();
     const httpClient2 = http.request(`${apiUrl}/anotherApi`, { method: 'OPTIONS' }, (res) => {
       waitToClose2.resolve(res.headers);
     });
     httpClient2.end();
-    const resHeaders2 = await waitToClose2.promise;
+    const resHeaders2 = { ...(await waitToClose2.promise) };
+    // The default keep-alive timeout differs between Node versions (5s vs 65s).
+    resHeaders['keep-alive'].should.match(/^timeout=\d+$/);
+    resHeaders2['keep-alive'].should.match(/^timeout=\d+$/);
     resHeaders.should.deepEqual({
       'server': 'Test API',
       'access-control-allow-headers': 'Accept,Content-Type,X-Amz-Date,Authorization,Accept-Version,guess,what,howdy,I,have,headers',
@@ -83,7 +83,7 @@ describe('Index', async () => {
       'access-control-allow-origin': 'foo.com',
       'date': resHeaders.date,
       'connection': 'keep-alive',
-      'keep-alive': 'timeout=5',
+      'keep-alive': resHeaders['keep-alive'],
       'vary': 'origin',
       'access-control-max-age': '86400'
     });
@@ -92,7 +92,7 @@ describe('Index', async () => {
       'access-control-allow-origin': '*',
       'date': resHeaders2.date,
       'connection': 'keep-alive',
-      'keep-alive': 'timeout=5',
+      'keep-alive': resHeaders2['keep-alive'],
       'vary': 'origin'
     });
   });
