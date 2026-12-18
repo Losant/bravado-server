@@ -1,6 +1,6 @@
 {
   "name": "bravado-server",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Server for the Bravado REST API framework",
   "directories": {
     "lib": "lib"
@@ -11,12 +11,12 @@
     "lint": "eslint .",
     "lint:fix": "pnpm lint --fix",
     "lint:changed": "lint-staged",
-    "test": "JWT_ALGO=HS256 JWT_SECRET='ssshhh' mocha test/index-spec.js --timeout 15000"
+    "test": "JWT_ALGO=HS256 JWT_SECRET='ssshhh' mocha test/index-spec.js"
   },
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.29.0",
   "main": "lib/index.js",
   "author": "Losant <hello@losant.com>",
   "license": "MIT",
@@ -38,29 +38,30 @@
     "*.js": "eslint"
   },
   "dependencies": {
-    "bravado-core": "^0.20.0",
+    "bravado-core": "^0.21.0",
     "bunyan": "^1.8.15",
     "commander": "^15.1.0",
     "convict": "^6.2.5",
     "debug": "^4.4.3",
     "dotenv": "^18.0.10",
-    "omnibelt": "^4.1.0",
+    "omnibelt": "^5.0.0",
     "restify": "^12.1.0"
   },
   "devDependencies": {
     "@losant/eslint-config-losant": "^3.0.0",
     "bravado-client-generator": "github:Losant/bravado-client-generator#master",
-    "es6-promise": "^4.2.8",
-    "eslint": "^10.16.0",
-    "eventsource": "^5.1.7",
     "fs-extra": "^11.4.1",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "mocha": "^12.0.3",
-    "nock": "^15.0.7",
     "should": "^13.2.3"
   },
   "eslintConfig": {
     "extends": "@losant/eslint-config-losant/env/esm"
+  },
+  "mocha": {
+    "require": [
+      "should"
+    ]
   }
 }
